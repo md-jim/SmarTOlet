@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { FiMenu, FiX, FiSearch, FiUser, FiPlusCircle, FiHome, FiGrid, FiStar, FiInfo, FiMail } from 'react-icons/fi';
+import { FiMenu, FiX, FiUser, FiHome, FiGrid, FiStar, FiInfo, FiMail } from 'react-icons/fi';
+import Login from './Login';
+import SignUp from './SignUp';
 import './Navbar.css';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [showSignup, setShowSignup] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,16 +26,6 @@ const Navbar = () => {
     { name: 'Contact', href: '#contact', icon: <FiMail /> },
   ];
 
-  // Function to scroll to top of page
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth' // Smooth scrolling to top
-    });
-    setIsOpen(false);
-  };
-
-  // Function for smooth scroll to other sections
   const scrollToSection = (href) => {
     const element = document.querySelector(href);
     if (element) {
@@ -40,58 +34,84 @@ const Navbar = () => {
     setIsOpen(false);
   };
 
-  // Handle click based on link
-  const handleClick = (link) => {
-    if (link.name === 'Home') {
-      scrollToTop(); // Scroll to top for Home
-    } else {
-      scrollToSection(link.href); // Smooth scroll to section
-    }
+  const handleUserClick = () => {
+    setShowLogin(true);
     setIsOpen(false);
   };
 
+  const handleCloseModals = () => {
+    setShowLogin(false);
+    setShowSignup(false);
+  };
+
+  const switchToSignup = () => {
+    setShowLogin(false);
+    setShowSignup(true);
+  };
+
+  const switchToLogin = () => {
+    setShowSignup(false);
+    setShowLogin(true);
+  };
+
   return (
-    <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
-      <div className="container">
-        <div className="nav-container">
-          {/* Logo - Click to scroll to top */}
-          <div className="logo" onClick={scrollToTop}>
-            <span className="logo-icon">🏠</span>
-            <h2><span className="logo-highlight">The</span>Tolet</h2>
-          </div>
+    <>
+      <nav className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+        <div className="container">
+          <div className="nav-container">
+            {/* Logo with Image */}
+            <div className="logo" onClick={() => scrollToSection('#home')}>
+              <img 
+                src="/logo.png" 
+                alt="Logo" 
+                className="logo-image"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.nextSibling.style.display = 'block';
+                }}
+              />
+              <h2 className="logo-text-fallback" style={{ display: 'none' }}>
+                <span className="logo-highlight">The</span>Tolet
+              </h2>
+            </div>
 
-          <div className={`nav-menu ${isOpen ? 'active' : ''}`}>
-            {navLinks.map((link) => (
-              <button 
-                key={link.name} 
-                className="nav-link"
-                onClick={() => handleClick(link)}
-              >
-                <span className="nav-icon">{link.icon}</span>
-                {link.name}
+            {/* Navigation Menu */}
+            <div className={`nav-menu ${isOpen ? 'active' : ''}`}>
+              {navLinks.map((link) => (
+                <button 
+                  key={link.name} 
+                  className="nav-link"
+                  onClick={() => scrollToSection(link.href)}
+                >
+                  <span className="nav-icon">{link.icon}</span>
+                  {link.name}
+                </button>
+              ))}
+            </div>
+
+            {/* Navbar Actions */}
+            <div className="nav-actions">
+              <button className="icon-btn user-btn" aria-label="User Account" onClick={handleUserClick}>
+                <FiUser />
               </button>
-            ))}
-          </div>
-
-          <div className="nav-actions">
-            <button className="icon-btn" aria-label="Search">
-              <FiSearch />
-            </button>
-            <button className="icon-btn" aria-label="User Account">
-              <FiUser />
-            </button>
-            <button className="btn-add-property">
-              <FiPlusCircle className="btn-icon" />
-              Add
-            </button>
-            <button className="btn-post">List</button>
-            <div className="hamburger" onClick={() => setIsOpen(!isOpen)}>
-              {isOpen ? <FiX /> : <FiMenu />}
+              <div className="hamburger" onClick={() => setIsOpen(!isOpen)}>
+                {isOpen ? <FiX /> : <FiMenu />}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {/* Login Modal */}
+      {showLogin && (
+        <Login onClose={handleCloseModals} onSwitchToSignup={switchToSignup} />
+      )}
+
+      {/* Sign Up Modal */}
+      {showSignup && (
+        <SignUp onClose={handleCloseModals} onSwitchToLogin={switchToLogin} />
+      )}
+    </>
   );
 };
 
